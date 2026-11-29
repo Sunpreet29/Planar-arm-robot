@@ -1,0 +1,69 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: world
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Value: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Path
+      Name: Reference
+      Enabled: true
+      Value: true
+      Alpha: 1
+      Color: 255; 0; 0
+      Line Style: Billboards
+      Line Width: 0.008
+      Topic:
+        Value: /reference_path
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Path
+      Name: End-effector
+      Enabled: true
+      Value: true
+      Alpha: 1
+      Color: 30; 110; 255
+      Line Style: Billboards
+      Line Width: 0.008
+      Topic:
+        Value: /ee_path
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Value: Orbit (rviz)
+      Distance: 2.2
+      Focal Point:
+        X: 0.2
+        Y: 0
+        Z: 1.0
+      Pitch: 0
+      Yaw: 4.712
+Window Geometry:
+  Width: 1200
+  Height: 800
