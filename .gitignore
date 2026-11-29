@@ -1,1 +1,13 @@
-# Add files and folders to be ignored
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# ROS 2 workspace output
+build/
+install/
+log/
+
+# Generated results (commit final figures to docs/ instead)
+results/
