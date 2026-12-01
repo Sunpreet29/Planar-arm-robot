@@ -57,6 +57,7 @@ class ControllerNode(Node):
         self.get_logger().info(
             f"t = {t:.1f} s, error = {1000 * error:.1f} mm, "
             f"solve = {solve_ms:.0f} ms, "
+            f"(mean of last 10: {np.mean(self.solve_times):.1f} ms), "
             f"solver failures = {self.mpc.failures}",
             throttle_duration_sec=2.0)
 

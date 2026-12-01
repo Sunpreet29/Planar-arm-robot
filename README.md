@@ -65,7 +65,7 @@ references come from inverse kinematics.
 |---|---|
 | RMS tracking error | 0.01 mm |
 | Maximum tracking error | 0.14 mm |
-| Median solve time | TODO ms |
+| Median solve time | ~30 ms |
 | Solver failures | 0 |
 
 **Limitation:** the simulated arm and the controller use the same equations,
