@@ -50,7 +50,8 @@ where $e_k = x_k - x_k^{ref}$ and $\Delta u_k = u_k - G(q_k^{ref})$, subject to
 | R | diag(0.001, 0.001) |
 | Solver | CasADi `Opti` + IPOPT, multiple shooting, warm start |
 
-Only the first torque of each solution is applied.
+Only the first torque of each solution is applied. If the solver fails, the
+controller falls back to gravity compensation.
 
 ## Reference
 Circle with centre (0.45, 0.10) m, radius 0.15 m, one revolution in 5 s. Its
@@ -65,8 +66,13 @@ references come from inverse kinematics.
 |---|---|
 | RMS tracking error | 0.01 mm |
 | Maximum tracking error | 0.14 mm |
-| Median solve time | ~30 ms |
+| Peak torque | 40 N m (at the limit, at the start) |
+| Solve time without ROS, median / 95th percentile (my laptop) | 8.9 / 9.5 ms |
+| Solve time in the ROS 2 simulation (my laptop) | about 30 ms |
 | Solver failures | 0 |
+
+The arm starts 361 mm away from the reference and is within 1 mm of it after
+about 0.9 s.
 
 **Limitation:** the simulated arm and the controller use the same equations,
 without noise, friction or model error. These errors show that the controller
@@ -78,32 +84,72 @@ is implemented correctly, not how it would perform on a real robot.
 
 | Node | Subscribes | Publishes | Rate |
 |---|---|---|---|
-| `plant` (simulated arm) | `/effort_commands` | `/joint_states` | 100 Hz |
-| `controller` (MPC) | `/joint_states` | `/effort_commands` | 50 Hz |
+| `plant` (simulated arm) | `/effort_commands` | `/joint_states` | up to 50 Hz |
+| `controller` (MPC) | `/joint_states` | `/effort_commands` | one per state |
 | `visualizer` | `/joint_states` | `/reference_path`, `/ee_path` | 20 Hz |
 
 `robot_state_publisher` turns `/joint_states` and the URDF into the transforms
 that RViz displays.
 
-**Delay compensation:** solving takes time. Each tick publishes the torque
-computed at the previous tick, predicts the state one period ahead and solves
-for that state.
+**Lockstep simulation:** the arm advances 20 ms only after the controller has
+answered the current state. If solving takes longer than 20 ms, the motion is
+slower than real time but the result is the same. A real robot would not wait,
+so it would need a faster solver and delay compensation.
 
-Requires Ubuntu 24.04 and ROS 2 Jazzy:
+## Installation and usage
+
+### With ROS 2 (simulation in RViz)
+
+Requires Ubuntu 24.04 and
+[ROS 2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (desktop
+install). If you use conda, run `conda deactivate` until no environment is
+active, because ROS 2 uses the system Python.
+
+**1. Install the build tools** (once)
 
 ```bash
-pip3 install --user --break-system-packages casadi
+sudo apt install python3-colcon-common-extensions python3-rosdep python3-pip
+sudo rosdep init      # skip if already initialised
+rosdep update
+```
+
+**2. Clone into a workspace**
+
+```bash
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
 git clone https://github.com/Sunpreet29/Planar-arm-robot
+```
+
+**3. Install dependencies and build**
+
+```bash
 cd ~/ros2_ws
+source /opt/ros/jazzy/setup.bash
+rosdep install --from-paths src --ignore-src -r -y
+pip3 install --user --break-system-packages casadi
 colcon build
-source install/setup.bash
+```
+
+**4. Run**
+
+```bash
+source install/setup.bash     # in every new terminal
 ros2 launch mpc_controller simulation.launch.py
 ```
 
-## Run without ROS
+Stop with `Ctrl+C`. To move the joints by hand instead:
 
 ```bash
+ros2 launch planar_arm_robot_description display_robot.launch.py
+```
+
+### Without ROS (tests, plots, animation)
+
+```bash
+sudo apt install python3-venv     # once
+git clone https://github.com/Sunpreet29/Planar-arm-robot
+cd Planar-arm-robot
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cd mpc_controller
 python -m pytest                    # tests
