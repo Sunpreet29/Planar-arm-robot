@@ -8,6 +8,7 @@ from rclpy.node import Node
 from rclpy.time import Time
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray
+from collections import deque
 
 from .model import forward_kinematics
 from .mpc import MPCController
@@ -22,6 +23,7 @@ class ControllerNode(Node):
         self.start = None       # stamp of the first state (ns)
         self.last = None        # stamp of the last state solved for (ns)
         self.tau = None
+        self.solve_times = deque(maxlen=10)
 
         self.pub = self.create_publisher(
             Float64MultiArray, "effort_commands", 10)
@@ -48,6 +50,7 @@ class ControllerNode(Node):
         ref = state_reference(t + np.arange(self.mpc.N + 1) * self.mpc.dt)
         self.tau = self.mpc.solve(state, ref)
         solve_ms = 1000 * (time.perf_counter() - tic)
+        self.solve_times.append(solve_ms)
 
         error = np.linalg.norm(
             forward_kinematics(state[:2]) - ee_reference(t))
